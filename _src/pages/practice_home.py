@@ -51,10 +51,11 @@ PAGE = {
         section(
             "how", "How it works", "Three steps, no setup for the student",
             steps([
-                ("You set it for a role",
-                 "Pick the role the student is applying for. The interview is built around the "
-                 "competencies that role is actually assessed on, so a retail assistant and a "
-                 "graduate analyst are not asked the same four questions."),
+                ("You set it for a role — or the student does",
+                 "Paste in a job description, or let the student upload the role they are "
+                 "actually applying for. The interview is built around the competencies that "
+                 "role is assessed on, so a retail assistant and a graduate analyst are not "
+                 "asked the same four questions."),
                 ("The student has a real conversation",
                  "They talk. The interviewer listens and follows up on what they actually said, "
                  "the way a person would. It takes around twenty minutes and happens whenever "
