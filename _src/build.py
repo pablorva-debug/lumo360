@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Builds the Lumo360 SEO landing pages.
+"""Builds the Lumo360 and Lumo Practice landing pages.
 
 Each page's content lives in _src/pages/<name>.py as a PAGE dict.
 Run from the repo root:  python3 _src/build.py
+
+Pages belong to a brand, defined in BRANDS below. The brand supplies the
+wordmark, navigation, breadcrumb root, footer wording and sign-up link for
+the shared template, so the same template prints either a Lumo360 page or a
+Lumo Practice page.
 
 It writes <slug>.html for every page, refreshes the footer link list in
 index.html (between the footer-links markers) and rewrites sitemap.xml.
@@ -27,6 +32,49 @@ LASTMOD = "2026-10-09"
 # Case studies are hand-written static pages in the repo root, not generated.
 STORIES = ["story-graduate-scheme", "story-seasonal-hiring", "story-tech-scaleup"]
 
+# ---------------------------------------------------------------------------
+# Brands. Everything that differs between Lumo360 and Lumo Practice lives here;
+# the template below reads from it and knows nothing about either name.
+# ---------------------------------------------------------------------------
+BRANDS = {
+    "hire": {
+        "wordmark": ("Lumo", "360"),
+        "name": "Lumo360",
+        "home": "/",
+        "body_class": "",
+        "logo_colours": ("#1A3252", "#2060A8"),
+        "nav": [("/#problem", "Why Lumo360"), ("/#how", "How it works"),
+                ("/#trust", "Trust"), ("/#faq", "FAQ")],
+        "start_extra": "",
+        "footer_line": "Screening Intelligence · Lumo360",
+        "footer_tagline": "Designed for people. Built for trust.",
+        "footer_copy": "© 2026 Lumo360",
+        "cta_title": "Give candidates a conversation.<br>Give your team <em>the evidence.</em>",
+        "cta_sub": ("See a Lumo360 interview and the report it produces, using one of your own "
+                    "job descriptions."),
+        "cta_label": "Book a demo",
+        "cross_links": [("Lumo Practice for educators", "/lumopractice")],
+    },
+    "practice": {
+        "wordmark": ("Lumo ", "Practice"),
+        "name": "Lumo Practice",
+        "home": "/lumopractice",
+        "body_class": "practice",
+        "logo_colours": ("#1A3252", "#2060A8"),
+        "nav": [("/lumopractice#how", "How it works"), ("/lumopractice#report", "The report"),
+                ("/lumopractice#trust", "Privacy"), ("/lumopractice#faq", "FAQ")],
+        "start_extra": "&amp;aud=practice",
+        "footer_line": "Interview Practice · Lumo Practice",
+        "footer_tagline": "Practice that says what to fix.",
+        "footer_copy": "© 2026 Lumo Practice",
+        "cta_title": "Give every student the practice<br><em>only a few of them get.</em>",
+        "cta_sub": ("See a real practice interview and the report it produces, set for one of the "
+                    "roles your students actually apply for."),
+        "cta_label": "Book a walkthrough",
+        "cross_links": [("Lumo360 for hiring teams", "/")],
+    },
+}
+
 # Order controls the footer link list on every page.
 ORDER = [
     "one_way_video",
@@ -43,16 +91,41 @@ ORDER = [
     "launchpad",
 ]
 
+# Pages belonging to each brand, in footer order.
+PRACTICE_ORDER = [
+    "practice_home",
+    "practice_universities",
+    "practice_mock_interview",
+]
+
+BRAND_ORDER = {
+    "hire": ORDER,
+    "practice": PRACTICE_ORDER,
+}
+
 
 def load_pages():
+    """Every page across every brand, each tagged with the brand it belongs to."""
     pages = []
-    for name in ORDER:
-        path = PAGES_DIR / f"{name}.py"
-        spec = importlib.util.spec_from_file_location(name, path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        pages.append(mod.PAGE)
+    for brand_key, names in BRAND_ORDER.items():
+        for name in names:
+            path = PAGES_DIR / f"{name}.py"
+            spec = importlib.util.spec_from_file_location(name, path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            page = dict(mod.PAGE)
+            page.setdefault("brand", brand_key)
+            pages.append(page)
     return pages
+
+
+def brand_of(p):
+    return BRANDS[p.get("brand", "hire")]
+
+
+def siblings(p, pages):
+    """Pages of the same brand, in order."""
+    return [q for q in pages if q.get("brand", "hire") == p.get("brand", "hire")]
 
 
 def esc(s):
@@ -76,10 +149,16 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "stroke-linecap='round' fill='none'/%3E%3Ccircle cx='22' cy='22' r='2.5' fill='%232060A8'/%3E%3C/svg%3E")
 
 
-def footer_links_html(pages, indent="      "):
-    lines = [f'{indent}<a href="/">Home</a>']
-    for p in pages:
-        lines.append(f'{indent}<a href="/{p["slug"]}">{esc(p["footer_label"])}</a>')
+def footer_links_html(p, pages, indent="      "):
+    brand = brand_of(p)
+    home_slug = brand["home"].strip("/")
+    lines = [f'{indent}<a href="{brand["home"]}">Home</a>']
+    for q in siblings(p, pages):
+        if q["slug"] == home_slug:
+            continue  # "Home" already points here
+        lines.append(f'{indent}<a href="/{q["slug"]}">{esc(q["footer_label"])}</a>')
+    for label, href in brand.get("cross_links", []):
+        lines.append(f'{indent}<a href="{href}">{esc(label)}</a>')
     return "\n".join(lines)
 
 
@@ -96,13 +175,16 @@ def faq_schema(faqs):
 
 
 def breadcrumb_schema(p):
+    brand = brand_of(p)
+    home = SITE + brand["home"]
+    items = [{"@type": "ListItem", "position": 1, "name": brand["name"], "item": home}]
+    if p.get("crumb"):
+        items.append({"@type": "ListItem", "position": 2, "name": p["crumb"],
+                      "item": f'{SITE}/{p["slug"]}'})
     return json.dumps({
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Lumo360", "item": SITE + "/"},
-            {"@type": "ListItem", "position": 2, "name": p["crumb"], "item": f'{SITE}/{p["slug"]}'},
-        ],
+        "itemListElement": items,
     }, indent=2, ensure_ascii=False)
 
 
@@ -126,7 +208,7 @@ def faq_html(faqs):
 
 
 def related_html(page, pages):
-    picks = [p for p in pages if p["slug"] in page.get("related", [])]
+    picks = [p for p in siblings(page, pages) if p["slug"] in page.get("related", [])]
     if not picks:
         return ""
     cards = "\n".join(
@@ -160,15 +242,27 @@ def sources_html(sources):
 
 
 def render(p, pages):
+    brand = brand_of(p)
     url = f'{SITE}/{p["slug"]}'
-    demo = f'/start?src={p["slug"]}&amp;intent=demo'
+    demo = f'/start?src={p["slug"]}&amp;intent=demo{brand["start_extra"]}'
     sections = "\n\n".join(p["sections"])
     cta = p.get("cta", {})
-    cta_title = cta.get("title", "Give candidates a conversation.<br>Give your team <em>the evidence.</em>")
-    cta_sub = cta.get("sub", "See a Lumo360 interview and the report it produces, using one of your own job descriptions.")
+    cta_title = cta.get("title", brand["cta_title"])
+    cta_sub = cta.get("sub", brand["cta_sub"])
+    cta_label = cta.get("label", brand["cta_label"])
     secondary = p.get("secondary")
     secondary_html = (f'\n      <a href="{secondary[1]}" class="btn-secondary">{esc(secondary[0])}</a>'
                       if secondary else "")
+    # Pages in a subfolder need an absolute stylesheet path; root pages keep the
+    # relative one they have always had.
+    css_href = "/assets/landing.css" if "/" in p["slug"] else "assets/landing.css"
+    body_attr = f' class="{brand["body_class"]}"' if brand["body_class"] else ""
+    word_a, word_b = brand["wordmark"]
+    c1, c2 = brand["logo_colours"]
+    nav_items = "\n".join(f'      <li><a href="{href}">{esc(label)}</a></li>'
+                          for href, label in brand["nav"])
+    crumbs_html = (f'\n    <p class="crumbs"><a href="{brand["home"]}">{esc(brand["name"])}</a>'
+                   f' &nbsp;/&nbsp; {esc(p["crumb"])}</p>' if p.get("crumb") else "")
     return f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -186,7 +280,7 @@ def render(p, pages):
 <meta property="og:description" content="{esc(p["description"])}">
 <meta property="og:image" content="{SITE}/og-image.jpg">
 <meta property="og:locale" content="en_GB">
-<meta property="og:site_name" content="Lumo360">
+<meta property="og:site_name" content="{esc(brand["name"])}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(p["og_title"])}">
 <meta name="twitter:description" content="{esc(p["description"])}">
@@ -200,37 +294,33 @@ def render(p, pages):
 <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/landing.css">
+<link rel="stylesheet" href="{css_href}">
 </head>
-<body>
+<body{body_attr}>
 
 <nav class="nav">
   <div class="page">
-    <a href="/" class="nav-left" aria-label="Lumo360 home">
-      {LOGO.format(size=30, c1="#1A3252", c2="#2060A8")}
-      <span class="nav-wordmark">Lumo<span>360</span></span>
+    <a href="{brand["home"]}" class="nav-left" aria-label="{esc(brand["name"])} home">
+      {LOGO.format(size=30, c1=c1, c2=c2)}
+      <span class="nav-wordmark">{word_a}<span>{word_b}</span></span>
     </a>
     <ul class="nav-links" id="nav-links">
-      <li><a href="/#problem">Why Lumo360</a></li>
-      <li><a href="/#how">How it works</a></li>
-      <li><a href="/#trust">Trust</a></li>
-      <li><a href="/#faq">FAQ</a></li>
+{nav_items}
     </ul>
     <div style="display:flex; align-items:center; gap:8px;">
-      <a href="{demo}" class="nav-cta">Book a demo</a>
+      <a href="{demo}" class="nav-cta">{esc(cta_label)}</a>
       <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span></button>
     </div>
   </div>
 </nav>
 
 <header class="hero">
-  <div class="page">
-    <p class="crumbs"><a href="/">Lumo360</a> &nbsp;/&nbsp; {esc(p["crumb"])}</p>
+  <div class="page">{crumbs_html}
     <p class="hero-kicker">{esc(p["kicker"])}</p>
     <h1>{p["h1"]}</h1>
     <p class="hero-sub">{p["sub"]}</p>
     <div class="hero-actions">
-      <a href="{demo}" class="btn-primary">Book a demo <span aria-hidden="true">→</span></a>{secondary_html}
+      <a href="{demo}" class="btn-primary">{esc(cta_label)} <span aria-hidden="true">→</span></a>{secondary_html}
     </div>
   </div>
 </header>
@@ -248,7 +338,7 @@ def render(p, pages):
     <div class="cta-block">
       <h2 class="section-title">{cta_title}</h2>
       <p class="cta-sub">{cta_sub}</p>
-      <a href="{demo}" class="btn-primary-light">Book a demo <span aria-hidden="true">→</span></a>
+      <a href="{demo}" class="btn-primary-light">{esc(cta_label)} <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -260,15 +350,15 @@ def render(p, pages):
 <footer class="footer">
   <div class="page">
     <nav class="footer-links" aria-label="Footer">
-{footer_links_html(pages)}
+{footer_links_html(p, pages)}
     </nav>
     <div class="footer-row">
       <div class="footer-left">
         {LOGO.format(size=18, c1="#B0B8C4", c2="#B0B8C4")}
-        <span class="footer-copy">Screening Intelligence · Lumo360</span>
+        <span class="footer-copy">{esc(brand["footer_line"])}</span>
       </div>
-      <span class="footer-tagline">Designed for people. Built for trust.</span>
-      <span class="footer-copy">© 2026 Lumo360 · <a href="/privacy" style="color: #6B7280; text-decoration: underline; text-underline-offset: 3px;">Privacy</a></span>
+      <span class="footer-tagline">{esc(brand["footer_tagline"])}</span>
+      <span class="footer-copy">{esc(brand["footer_copy"])} · <a href="/privacy" style="color: #6B7280; text-decoration: underline; text-underline-offset: 3px;">Privacy</a></span>
     </div>
   </div>
 </footer>
@@ -296,6 +386,11 @@ FOOTER_GROUPS = [
 STORY_LABELS = [("story-graduate-scheme", "Graduate scheme: 1,000 applicants"),
                 ("story-seasonal-hiring", "Seasonal hiring: 300 roles"),
                 ("story-tech-scaleup", "Tech scale-up: 12 roles")]
+# Extra columns appended to the homepage footer, as (title, [(label, href)]).
+HOMEPAGE_EXTRA_GROUPS = [
+    ("For educators", [("Lumo Practice", "/lumopractice"),
+                       ("University careers services", "/lumopractice/university-careers-services")]),
+]
 
 
 def homepage_footer_nav(pages, indent="      "):
@@ -305,6 +400,10 @@ def homepage_footer_nav(pages, indent="      "):
         links = [f'{indent}    <a href="/{sl}">{esc(by_slug[sl]["footer_label"])}</a>' for sl in slugs]
         if title.startswith("Guides"):
             links += [f'{indent}    <a href="/{sl}.html">{esc(lbl)}</a>' for sl, lbl in STORY_LABELS]
+        cols.append(f'{indent}<div>\n{indent}  <p class="footer-nav-title">{esc(title)}</p>\n'
+                    + "\n".join(links) + f"\n{indent}</div>")
+    for title, links_in in HOMEPAGE_EXTRA_GROUPS:
+        links = [f'{indent}    <a href="{href}">{esc(label)}</a>' for label, href in links_in]
         cols.append(f'{indent}<div>\n{indent}  <p class="footer-nav-title">{esc(title)}</p>\n'
                     + "\n".join(links) + f"\n{indent}</div>")
     return "\n".join(cols)
@@ -324,7 +423,7 @@ def update_index(pages):
 
 def write_sitemap(pages):
     urls = [(SITE + "/", LASTMOD, "1.0")] + [
-        (f'{SITE}/{p["slug"]}', LASTMOD, p.get("priority", "0.7")) for p in pages] + [
+        (f'{SITE}/{p["slug"]}', p.get("lastmod", LASTMOD), p.get("priority", "0.7")) for p in pages] + [
         (f"{SITE}/{n}.html", LASTMOD, "0.6") for n in STORIES]
     body = "\n".join(
         f"""  <url>
@@ -341,9 +440,11 @@ def write_sitemap(pages):
 def main():
     pages = load_pages()
     for p in pages:
-        (ROOT / f'{p["slug"]}.html').write_text(render(p, pages))
+        out = ROOT / f'{p["slug"]}.html'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render(p, pages))
         print("wrote", p["slug"] + ".html")
-    update_index(pages)
+    update_index([p for p in pages if p.get("brand", "hire") == "hire"])
     write_sitemap(pages)
     print("updated index.html footer and sitemap.xml")
 
