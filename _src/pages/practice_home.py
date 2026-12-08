@@ -87,18 +87,6 @@ PAGE = {
             sub="Not a score out of ten. A description of what happened and what to do about it.",
             cls="dark"),
         section(
-            "trust", "Privacy", "A student will only do this if it goes nowhere",
-            prose(
-                "Asking someone to record themselves being bad at interviews is asking a lot. It "
-                "only works if they are certain it cannot come back to haunt them, so that is "
-                "built into the product rather than written into a policy nobody reads.",
-                "The report is addressed to the student. It is not a screening result, it does "
-                "not produce a ranking, and there is no version of it that an employer can "
-                "request. The link stops working after a few days on its own, and the student can "
-                "turn it off or delete the whole interview whenever they like.",
-            ) + "\n" + PROMISE,
-            cls="bg-white"),
-        section(
             "who", "Who it is for", "Three kinds of organisation, one problem",
             cards(
                 ("UNIVERSITIES AND COLLEGES", "Careers and employability services",
@@ -114,9 +102,6 @@ PAGE = {
                   "Fits in a twenty-minute slot, or at home afterwards.",
                   "Plain feedback with no jargon and no score to feel judged by."])),
             sub="Different buyers, same shortage of hours."),
-        pull("The students who most need practice are the ones least likely to ask for it. "
-             "Something they can do alone, at night, with nobody watching, reaches them.",
-             "Why this works"),
     ],
     "faqs": [
         ("Does an employer or recruiter ever see a student's practice report?",
