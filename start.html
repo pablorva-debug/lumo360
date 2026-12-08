@@ -362,7 +362,7 @@
     }
     if (cards[1]) {
       cards[1].querySelector('h2').textContent = 'Or try it yourself';
-      cards[1].querySelector('p').textContent = '25 free practice interviews to explore it yourself, no card needed.';
+      cards[1].querySelector('p').textContent = '5 free practice interviews to explore it yourself, no card needed.';
     }
     // Step 1 field labels
     document.querySelector('label[for="company"]').textContent = 'Organisation';
@@ -397,7 +397,7 @@
     }
     var trialChoice = document.querySelector('input[name="next_step"][value="Free trial"]');
     if (trialChoice) {
-      trialChoice.nextElementSibling.querySelector('small').textContent = '25 free practice interviews';
+      trialChoice.nextElementSibling.querySelector('small').textContent = '5 free practice interviews';
     }
     var consentLabel = document.querySelector('input[name="consent"]').closest('label');
     consentLabel.querySelector('span').innerHTML = 'I agree that Lumo Practice can use these details to respond to my request. See our <a href="/privacy">privacy notice</a>.';
