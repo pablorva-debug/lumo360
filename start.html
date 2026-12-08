@@ -341,10 +341,67 @@
   var params = new URLSearchParams(location.search);
   var src = params.get('src') || 'direct';
   var intent = params.get('intent') || 'trial';
+  var aud = params.get('aud') || '';
+  var isPractice = aud === 'practice';
 
   // Pre-select the first step based on which button they clicked
   var pre = form.querySelector('input[name="next_step"][value="' + (intent === 'demo' ? 'Demo' : 'Free trial') + '"]');
   if (pre) pre.checked = true;
+  if (isPractice) applyPracticeMode();
+
+  function applyPracticeMode() {
+    document.title = 'Book a Lumo Practice walkthrough';
+    document.querySelector('.nav-wordmark').innerHTML = 'Lumo<span>Practice</span>';
+    document.querySelector('.hero-kicker').textContent = 'Lumo Practice';
+    document.querySelector('.start h1').innerHTML = 'Book a walkthrough <em>with our team.</em>';
+    document.querySelector('.start-sub').textContent = 'Tell us a little about you and the students or learners you support.';
+    var cards = document.querySelectorAll('.offer-card');
+    if (cards[0]) {
+      cards[0].querySelector('h2').textContent = 'Book a walkthrough';
+      cards[0].querySelector('p').textContent = 'A live session with our team — we’ll show you Lumo Practice in action using one of your roles.';
+    }
+    if (cards[1]) {
+      cards[1].querySelector('h2').textContent = 'Or try it yourself';
+      cards[1].querySelector('p').textContent = '25 free practice interviews to explore it yourself, no card needed.';
+    }
+    // Step 1 field labels
+    document.querySelector('label[for="company"]').textContent = 'Organisation';
+    document.querySelector('[name="company"]').closest('.field').querySelector('.err').textContent = 'Please enter your organisation name.';
+    document.querySelector('label[for="website"]').innerHTML = 'Organisation website <span class="opt">(optional)</span>';
+    document.querySelector('label[for="company_size"]').textContent = 'Organisation size';
+    // Step 2
+    document.querySelector('#step-2 .step-title').textContent = 'About your organisation';
+    var orgData = [
+      ['University / college careers service', 'University or college careers service'],
+      ['Employability / training provider', 'Employability or training provider'],
+      ['Jobcentre / public employment service', 'Jobcentre or public employment service'],
+      ['Other', 'Something else']
+    ];
+    document.querySelectorAll('input[name="org_type"]').forEach(function(inp, i) {
+      if (orgData[i]) { inp.value = orgData[i][0]; inp.nextElementSibling.textContent = orgData[i][1]; }
+    });
+    document.querySelector('label[for="hires_per_year"]').innerHTML = 'Students or learners supported <span class="opt">(roughly)</span>';
+    var hiresSel = document.getElementById('hires_per_year');
+    hiresSel.name = 'students_supported';
+    hiresSel.innerHTML = '<option value="">Select…</option><option>Fewer than 100</option><option>100–500</option><option>500–2,000</option><option>2,000–10,000</option><option>More than 10,000</option>';
+    document.querySelector('label[for="country"]').textContent = 'Where you’re based';
+    document.querySelector('.field[data-group="role_types"]').classList.add('hidden');
+    document.querySelector('label[for="current_screening"]').textContent = 'How do you currently provide mock interview practice?';
+    document.getElementById('current_screening').innerHTML = '<option value="">Select…</option><option>We run our own in-house sessions</option><option>We use an external provider</option><option>Students use free online tools</option><option>No structured offering yet</option><option>Just starting to think about it</option>';
+    document.querySelector('label[for="current_tool"]').innerHTML = 'Which provider? <span class="opt">(optional)</span>';
+    document.getElementById('current_tool').placeholder = 'e.g. Big Interview, iMock';
+    var demoChoice = document.querySelector('input[name="next_step"][value="Demo"]');
+    if (demoChoice) {
+      demoChoice.nextElementSibling.childNodes[0].textContent = 'Book a walkthrough';
+      demoChoice.nextElementSibling.querySelector('small').textContent = 'A live session with our team';
+    }
+    var trialChoice = document.querySelector('input[name="next_step"][value="Free trial"]');
+    if (trialChoice) {
+      trialChoice.nextElementSibling.querySelector('small').textContent = '25 free practice interviews';
+    }
+    var consentLabel = document.querySelector('input[name="consent"]').closest('label');
+    consentLabel.querySelector('span').innerHTML = 'I agree that Lumo Practice can use these details to respond to my request. See our <a href="/privacy">privacy notice</a>.';
+  }
 
   function emailDomain(v) { var i = v.lastIndexOf('@'); return i < 0 ? '' : v.slice(i + 1).toLowerCase().trim(); }
   function isPersonal(v) { return PERSONAL_DOMAINS.indexOf(emailDomain(v)) !== -1; }
@@ -387,7 +444,7 @@
   // Conditional fields
   var screening = document.getElementById('current_screening');
   screening.addEventListener('change', function () {
-    var show = /tool/i.test(screening.value);
+    var show = isPractice ? /external provider/i.test(screening.value) : /tool/i.test(screening.value);
     document.getElementById('tool-field').classList.toggle('hidden', !show);
   });
   function syncPhone() {
@@ -432,7 +489,7 @@
     });
     if (document.referrer) data.referrer = document.referrer;
     data._replyto = data.email;
-    data._subject = 'Lumo360 application: ' + (data.company || '') + ' (' + (data.next_step || '') + ')';
+    data._subject = (isPractice ? 'Lumo Practice' : 'Lumo360') + ' application: ' + (data.company || '') + ' (' + (data.next_step || '') + ')';
 
     var btn = document.getElementById('submit');
     var errEl = document.getElementById('form-error');
