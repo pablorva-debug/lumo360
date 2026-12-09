@@ -12,13 +12,129 @@ PROMISE = """    <div class="promise">
       expires on its own, and the student can switch it off or delete everything at any time.</p>
     </div>"""
 
+_CHECK = ('<svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">'
+          '<path d="M1.5 5.5L3.5 7.5L8.5 2.5" stroke="#1A8A7A" stroke-width="1.5" '
+          'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+_LOGO = ('<svg aria-hidden="true" width="{s}" height="{s}" viewBox="0 0 44 44" fill="none">'
+         '<circle cx="22" cy="22" r="16" stroke="#1A3252" stroke-width="2.5" stroke-dasharray="84 16" '
+         'stroke-dashoffset="4" stroke-linecap="round"/>'
+         '<circle cx="22" cy="22" r="9" stroke="#2060A8" stroke-width="2" stroke-dasharray="44 12" '
+         'stroke-dashoffset="-8" stroke-linecap="round"/>'
+         '<circle cx="22" cy="22" r="2.5" fill="#2060A8"/></svg>')
+
+
+def _wave(heights, step):
+    return "\n".join(
+        f'            <div class="vw-bar" style="height:{h}px; animation-delay:{i * step:.2f}s;"></div>'
+        for i, h in enumerate(heights))
+
+
+# The same simulated-call graphic as the Lumo360 home page hero, with the
+# right-hand panel swapped for what a student actually receives. Deliberately
+# no percentages and no hiring verdict: Practice never scores or ranks anyone.
+HERO_VISUAL = f"""<div class="hero-visual" aria-hidden="true">
+        <div class="hero-mockup">
+          <div class="mock-bar">
+            <div class="mock-bar-left">
+              {_LOGO.format(s=16)}
+              <span class="wm">Lumo <span>Practice</span></span>
+            </div>
+            <div class="mock-bar-nav">
+              <div class="active">Interview</div>
+              <div>Report</div>
+              <div>Privacy</div>
+            </div>
+          </div>
+          <div class="mock-body">
+            <div class="mock-voice">
+              <div class="voice-live"><div class="voice-live-dot"></div>Practice interview</div>
+              <div class="voice-candidate-name">Amira Khan</div>
+              <div class="voice-candidate-role">Graduate analyst scheme</div>
+              <div class="voice-waveform">
+{_wave([8, 18, 32, 24, 40, 28, 16, 36, 20, 44, 14, 30, 22, 38, 12], 0.08)}
+              </div>
+              <div class="voice-question-label">Current question · Teamwork</div>
+              <div class="voice-question">"Tell me about a time a group project was going badly. What did you do?"</div>
+              <div class="voice-timer">
+                <span class="voice-timer-time">11:48</span>
+                <div class="voice-timer-track"><div class="voice-timer-fill"></div></div>
+                <span class="voice-timer-label">Q4 / 6</span>
+              </div>
+              <div class="voice-transcript">
+                <div class="vt-label">Live Transcript</div>
+                <div class="vt-line"><strong>Amira:</strong> "...I set up a call so everyone knew who was doing what, and we sorted it out in the end."</div>
+              </div>
+            </div>
+            <div class="mock-eval">
+              <div class="eval-title">Your practice report</div>
+              <div class="eval-candidate">
+                <div class="eval-avatar">AK</div>
+                <div>
+                  <div class="eval-cand-name">Amira Khan</div>
+                  <div class="eval-cand-role">Graduate analyst · 20 min interview</div>
+                </div>
+              </div>
+              <div class="eval-label">Where you are</div>
+              <div class="ready-scale"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+              <div class="ready-names"><span>Early days</span><span class="here">Getting there</span><span>Almost ready</span><span>Interview-ready</span></div>
+              <div class="eval-label">The one thing to change</div>
+              <div class="eval-change">
+                <p>You said what you did, but never how it ended. Finish with the result.</p>
+                <p>Try: "...and we handed it in two days early."</p>
+              </div>
+              <div class="eval-verdict">
+                <div class="eval-verdict-label">Quoted from your answer</div>
+                <div class="eval-verdict-text">"...we sorted it out in the end"</div>
+              </div>
+              <div class="evidence-tag">{_CHECK} Only you can see this</div>
+            </div>
+          </div>
+        </div><!-- end hero-mockup (desktop) -->
+
+        <div class="hero-mockup-mobile">
+          <div class="mmob-bar">
+            <div class="mmob-bar-left">
+              {_LOGO.format(s=18)}
+              <span class="wm">Lumo <span>Practice</span></span>
+            </div>
+            <div class="mmob-live"><div class="mmob-live-dot"></div>Practice interview</div>
+          </div>
+          <div class="mmob-candidate">
+            <div class="mmob-avatar">AK</div>
+            <div>
+              <div class="mmob-cand-name">Amira Khan</div>
+              <div class="mmob-cand-role">Graduate analyst scheme · Q4 of 6</div>
+            </div>
+          </div>
+          <div class="mmob-wave">
+{_wave([8, 20, 34, 24, 42, 28, 16, 38, 22, 44, 14, 30, 18, 36, 10, 26, 40, 20], 0.08)}
+          </div>
+          <div class="mmob-scores">
+            <div class="mmob-scores-label">Your practice report</div>
+            <div class="ready-scale"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+            <div class="ready-names"><span>Early days</span><span class="here">Getting there</span><span>Almost ready</span><span>Interview-ready</span></div>
+            <div class="eval-change">
+              <p>You said what you did, but never how it ended. Finish with the result.</p>
+            </div>
+          </div>
+          <div class="mmob-verdict">
+            <div>
+              <div class="mmob-verdict-tag">The one thing to change</div>
+              <div class="mmob-verdict-text">Say how it ended</div>
+            </div>
+            <div class="mmob-verdict-badge">{_CHECK} Only you</div>
+          </div>
+        </div><!-- end hero-mockup-mobile -->
+      </div><!-- end hero-visual -->"""
+
 PAGE = {
     "slug": "lumopractice",
+    "hero_visual": HERO_VISUAL,
     "brand": "practice",
     "footer_label": "Lumo Practice",
     "related_blurb": "Interview practice with feedback specific enough to act on",
     "priority": "0.9",
-    "lastmod": "2026-12-04",
+    "lastmod": "2026-12-09",
     "title": "Lumo Practice | Interview practice that says what to fix",
     "description": ("Every student gets a real practice interview and a report that names what to "
                     "change. Built for careers services, employability programmes and jobcentres."),

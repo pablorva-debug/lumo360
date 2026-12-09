@@ -263,6 +263,24 @@ def render(p, pages):
                           for href, label in brand["nav"])
     crumbs_html = (f'\n    <p class="crumbs"><a href="{brand["home"]}">{esc(brand["name"])}</a>'
                    f' &nbsp;/&nbsp; {esc(p["crumb"])}</p>' if p.get("crumb") else "")
+    hero_copy = f"""{crumbs_html}
+    <p class="hero-kicker">{esc(p["kicker"])}</p>
+    <h1>{p["h1"]}</h1>
+    <p class="hero-sub">{p["sub"]}</p>
+    <div class="hero-actions">
+      <a href="{demo}" class="btn-primary">{esc(cta_label)} <span aria-hidden="true">→</span></a>{secondary_html}
+    </div>"""
+    # A page can carry an illustrative visual beside the hero copy (hero_visual).
+    # Without one the hero stays a single column, exactly as before.
+    if p.get("hero_visual"):
+        hero_inner = f"""
+    <div class="hero-grid">
+      <div class="hero-copy">{hero_copy}
+      </div>
+      {p["hero_visual"]}
+    </div>"""
+    else:
+        hero_inner = hero_copy
     return f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -315,13 +333,7 @@ def render(p, pages):
 </nav>
 
 <header class="hero">
-  <div class="page">{crumbs_html}
-    <p class="hero-kicker">{esc(p["kicker"])}</p>
-    <h1>{p["h1"]}</h1>
-    <p class="hero-sub">{p["sub"]}</p>
-    <div class="hero-actions">
-      <a href="{demo}" class="btn-primary">{esc(cta_label)} <span aria-hidden="true">→</span></a>{secondary_html}
-    </div>
+  <div class="page">{hero_inner}
   </div>
 </header>
 

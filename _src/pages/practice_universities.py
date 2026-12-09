@@ -6,7 +6,7 @@ PAGE = {
     "footer_label": "For university careers services",
     "related_blurb": "Cover the whole cohort, not the hundred who book early",
     "priority": "0.8",
-    "lastmod": "2026-12-04",
+    "lastmod": "2026-12-08",
     "title": "Interview practice for university careers services",
     "description": ("Give every student a real practice interview and specific feedback, without "
                     "adding adviser hours. Built for university and college careers teams."),

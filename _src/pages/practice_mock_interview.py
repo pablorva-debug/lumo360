@@ -6,7 +6,7 @@ PAGE = {
     "footer_label": "Mock interview software",
     "related_blurb": "What to look for, and what most practice tools get wrong",
     "priority": "0.8",
-    "lastmod": "2026-12-04",
+    "lastmod": "2026-12-08",
     "title": "Mock interview software: what to look for",
     "description": ("Most mock interview tools record an answer and hand back a score. A guide to "
                     "what actually helps someone improve, and the questions to ask any provider."),

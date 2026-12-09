@@ -250,3 +250,130 @@
   .promise svg { flex: none; margin-top: 2px; }
   .promise p { font-size: 14px; color: var(--ink-800); line-height: 1.65; }
   .promise strong { font-weight: 600; }
+
+  /* ------------------------------------------------------------------
+     HERO VISUAL — simulated live session beside the hero copy.
+     Same component as the Lumo360 home page hero: a dark "live call"
+     panel with an animated waveform next to a light result panel.
+     Used by any page that sets hero_visual.
+     ------------------------------------------------------------------ */
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .hero-grid .hero h1, .hero-grid h1 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.15; }
+  .hero-grid .hero-sub { max-width: 460px; font-size: 17px; }
+  .hero-visual { position: relative; min-width: 0; animation: fadeUp 0.7s ease-out 0.25s both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  @keyframes vwave { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+  @keyframes fillIn { from { width: 0; } }
+
+  .hero-mockup {
+    width: 100%; background: var(--white); border: var(--border-default);
+    border-radius: var(--radius-card); overflow: hidden;
+    box-shadow: 0 20px 72px rgba(13,31,53,0.09), 0 2px 12px rgba(13,31,53,0.04);
+  }
+  .mock-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: var(--border-default); }
+  .mock-bar-left { display: flex; align-items: center; gap: 8px; }
+  .mock-bar-left .wm { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--ink-900); letter-spacing: -0.01em; }
+  .mock-bar-left .wm span { color: var(--ink-500); }
+  .mock-bar-nav { display: flex; gap: 4px; }
+  .mock-bar-nav div { font-size: 11px; padding: 3px 9px; border-radius: 5px; color: var(--neutral-500); }
+  .mock-bar-nav div.active { background: var(--ink-100); color: var(--ink-700); font-weight: 500; }
+  .mock-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 400px; }
+
+  .mock-voice {
+    padding: 24px 20px; border-right: var(--border-default); background: var(--ink-900);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  }
+  .voice-live {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; color: #4ADE80;
+    background: rgba(74,222,128,0.1); padding: 4px 12px; border-radius: var(--radius-pill);
+  }
+  .voice-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; animation: livePulse 1.6s ease infinite; }
+  .voice-candidate-name { font-size: 16px; font-weight: 500; color: var(--white); text-align: center; letter-spacing: -0.01em; }
+  .voice-candidate-role { font-size: 11px; color: var(--ink-400); margin-top: -12px; text-align: center; }
+  .voice-waveform { display: flex; align-items: center; justify-content: center; gap: 3px; height: 56px; width: 100%; }
+  .vw-bar { width: 3px; border-radius: var(--radius-pill); background: var(--ink-500); animation: vwave 1.2s ease-in-out infinite; }
+  .voice-question-label { font-size: 9px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-400); align-self: flex-start; }
+  .voice-question { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.6; align-self: flex-start; font-style: italic; margin-top: -10px; }
+  .voice-timer { display: flex; align-items: center; gap: 20px; width: 100%; }
+  .voice-timer-time { font-family: 'Courier New', monospace; font-size: 12px; color: var(--ink-300); letter-spacing: 0.05em; }
+  .voice-timer-track { flex: 1; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+  .voice-timer-fill { height: 100%; width: 62%; background: var(--ink-500); border-radius: 2px; }
+  .voice-timer-label { font-size: 10px; color: var(--ink-400); white-space: nowrap; }
+  .voice-transcript { width: 100%; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px; }
+  .vt-label { font-size: 8.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-400); margin-bottom: 8px; }
+  .vt-line { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+  .vt-line strong { color: rgba(255,255,255,0.75); font-weight: 500; }
+
+  .mock-eval { padding: 20px; background: var(--white); }
+  .eval-title { font-size: 9px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--neutral-500); margin-bottom: 14px; }
+  .eval-candidate { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: var(--border-default); }
+  .eval-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--ink-600); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--white); flex: none; }
+  .eval-cand-name { font-size: 13px; font-weight: 600; color: var(--ink-900); }
+  .eval-cand-role { font-size: 10.5px; color: var(--neutral-500); }
+
+  /* Four-step readiness scale: where the student is now. */
+  .eval-label { font-size: 10px; font-weight: 600; color: var(--neutral-700); margin-bottom: 7px; }
+  .ready-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
+  .ready-scale span { height: 4px; border-radius: var(--radius-pill); background: var(--ink-100); }
+  .ready-scale span.on { background: var(--ink-500); animation: fillIn 1.2s cubic-bezier(0.16,1,0.3,1) both; }
+  .ready-names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 9px; color: var(--neutral-500); line-height: 1.3; margin-bottom: 16px; }
+  .ready-names .here { color: var(--ink-700); font-weight: 600; }
+  .eval-change { background: var(--ink-50); border-left: 3px solid var(--ink-500); border-radius: 0 8px 8px 0; padding: 10px 12px; margin-bottom: 4px; }
+  .eval-change p { font-size: 11px; color: var(--ink-900); line-height: 1.55; }
+  .eval-change p + p { margin-top: 6px; color: var(--neutral-700); font-style: italic; }
+  .eval-verdict { background: var(--ink-900); border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
+  .eval-verdict-label { font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-400); margin-bottom: 4px; }
+  .eval-verdict-text { font-size: 12px; font-weight: 600; color: var(--white); line-height: 1.45; }
+  .evidence-tag {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; padding: 3px 9px;
+    border-radius: var(--radius-pill); background: var(--accent-teal-light); color: var(--accent-teal);
+    font-size: 10px; font-weight: 600;
+  }
+
+  /* Phone-sized version: simplified card, shown instead of the two-panel one. */
+  .hero-mockup-mobile { display: none; }
+
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+    .hero-visual { max-width: 560px; }
+    .hero-mockup { display: none; }
+    .hero-mockup-mobile {
+      display: block; background: var(--white); border: var(--border-default);
+      border-radius: var(--radius-card); overflow: hidden;
+      box-shadow: 0 20px 72px rgba(13,31,53,0.09), 0 2px 12px rgba(13,31,53,0.04);
+    }
+    .mmob-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: var(--border-default); }
+    .mmob-bar-left { display: flex; align-items: center; gap: 8px; }
+    .mmob-bar-left .wm { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--ink-900); letter-spacing: -0.01em; }
+    .mmob-bar-left .wm span { color: var(--ink-500); }
+    .mmob-live {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; color: #4ADE80;
+      background: rgba(74,222,128,0.1); padding: 4px 10px; border-radius: var(--radius-pill);
+    }
+    .mmob-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; animation: livePulse 1.6s ease infinite; }
+    .mmob-candidate { display: flex; align-items: center; gap: 12px; padding: 16px 16px 12px; background: var(--ink-900); }
+    .mmob-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--ink-600); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--white); flex: none; }
+    .mmob-cand-name { font-size: 14px; font-weight: 600; color: var(--white); }
+    .mmob-cand-role { font-size: 11px; color: var(--ink-400); margin-top: 2px; }
+    .mmob-wave { display: flex; align-items: center; gap: 2.5px; padding: 12px 16px; background: var(--ink-900); border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .mmob-wave .vw-bar { background: var(--ink-400); }
+    .mmob-scores { padding: 16px 16px 4px; background: var(--white); }
+    .mmob-scores-label { font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--neutral-500); margin-bottom: 12px; }
+    .mmob-scores .ready-names { font-size: 10px; }
+    .mmob-scores .eval-change p { font-size: 12px; }
+    .mmob-verdict { margin: 12px 16px 16px; background: var(--ink-900); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .mmob-verdict-tag { font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-400); margin-bottom: 3px; }
+    .mmob-verdict-text { font-size: 13px; font-weight: 700; color: var(--white); }
+    .mmob-verdict-badge {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--accent-teal-light); color: var(--accent-teal);
+      font-size: 10px; font-weight: 600; padding: 5px 10px; border-radius: var(--radius-pill); white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-visual, .vw-bar, .voice-live-dot, .mmob-live-dot, .ready-scale span.on { animation: none; }
+    .vw-bar { transform: scaleY(0.6); }
+  }
