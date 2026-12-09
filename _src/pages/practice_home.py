@@ -29,32 +29,6 @@ def _wave(heights, step):
         for i, h in enumerate(heights))
 
 
-# Icons and small previews for the three "How it works" cards (see steps(visuals=...)).
-_ICON_ROLE = ('<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'
-              '<path d="M9 12h6M9 15.5h6M9 8.5h2"/></svg>')
-_ICON_TALK = ('<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/>'
-              '<path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>')
-_ICON_REPORT = ('<svg viewBox="0 0 24 24"><rect x="3.5" y="15" width="3.5" height="5.5" rx="1"/>'
-                '<rect x="8.5" y="11" width="3.5" height="9.5" rx="1"/>'
-                '<rect x="13.5" y="7" width="3.5" height="13.5" rx="1"/>'
-                '<rect x="18.5" y="3" width="3.5" height="17.5" rx="1"/></svg>')
-_TICK = ('<svg viewBox="0 0 10 10"><path d="M1.5 5.5L3.5 7.5L8.5 2.5"/></svg>')
-
-STEP_VISUALS = [
-    (_ICON_ROLE,
-     '<span class="sk w90"></span><span class="sk w75"></span><span class="sk w55"></span>'
-     f'<span class="step-chip">{_TICK} Graduate analyst</span>'),
-    (_ICON_TALK,
-     '<div class="mini-wave">\n'
-     + _wave([10, 20, 32, 22, 36, 26, 14, 34, 18, 38, 12, 28, 20, 32, 16, 24, 36, 14], 0.08)
-     + '\n</div><div class="mini-meta"><span>Question 4 of 6</span><span>11:48</span></div>'),
-    (_ICON_REPORT,
-     '<div class="ready-scale"><span class="on"></span><span class="on"></span><span></span><span></span></div>'
-     '<div class="ready-names"><span>Early days</span><span class="here">Getting there</span>'
-     '<span>Almost ready</span><span>Interview-ready</span></div>'
-     '<div class="mini-change"><strong>One thing to change:</strong> say how it ended</div>'),
-]
-
 # The same simulated-call graphic as the Lumo360 home page hero, with the
 # right-hand panel swapped for what a student actually receives. Deliberately
 # no percentages and no hiring verdict: Practice never scores or ranks anyone.
@@ -196,7 +170,7 @@ PAGE = {
                  "they actually said."),
                 ("They get a report",
                  "Where they stand, the one thing to change, and their own words quoted back."),
-            ], visuals=STEP_VISUALS)),
+            ])),
         section(
             "report", "What the student gets", "Feedback specific enough to be useful",
             checks([
