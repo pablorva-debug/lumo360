@@ -67,14 +67,26 @@ def checks(items):
     return f'    <div class="checks">\n{out}\n    </div>'
 
 
-def steps(items):
-    out = "\n".join(
-        f"""      <div class="step-card">
+def steps(items, visuals=None):
+    """items: (heading, text). visuals (optional): one (icon_svg, preview_html) per item.
+    Without visuals the cards render exactly as before; with them each card gains an
+    icon tile, a small illustrative preview, and arrows linking the steps."""
+    if not visuals:
+        out = "\n".join(
+            f"""      <div class="step-card">
         <p class="step-num">Step {i:02d}</p>
         <h3>{h}</h3>
         <p>{t}</p>
       </div>""" for i, (h, t) in enumerate(items, 1))
-    return f'    <div class="steps">\n{out}\n    </div>'
+        return f'    <div class="steps">\n{out}\n    </div>'
+    out = "\n".join(
+        f"""      <div class="step-card">
+        <div class="step-top"><span class="step-icon" aria-hidden="true">{icon}</span><p class="step-num">Step {i:02d}</p></div>
+        <h3>{h}</h3>
+        <p>{t}</p>
+        <div class="step-preview" aria-hidden="true">{preview}</div>
+      </div>""" for i, ((h, t), (icon, preview)) in enumerate(zip(items, visuals), 1))
+    return f'    <div class="steps steps-visual">\n{out}\n    </div>'
 
 
 def prose(*paras):
