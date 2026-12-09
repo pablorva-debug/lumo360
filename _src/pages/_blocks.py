@@ -15,8 +15,9 @@ def section(id, label, title, inner, sub="", cls=""):
 </section>"""
 
 
-def cards(*cards):
-    """cards: (label, heading, [items], good=False)"""
+def cards(*cards, cols=None):
+    """cards: (label, heading, [items], good=False). cols=3 lays three cards in one row."""
+    grid_cls = "problem-grid" + (f" cols-{cols}" if cols else "")
     out = []
     for label, heading, items, *rest in cards:
         good = rest[0] if rest else False
@@ -28,7 +29,7 @@ def cards(*cards):
 {lis}
         </ul>
       </div>""")
-    return '    <div class="problem-grid">\n' + "\n".join(out) + "\n    </div>"
+    return f'    <div class="{grid_cls}">\n' + "\n".join(out) + "\n    </div>"
 
 
 def pull(quote, cite):
